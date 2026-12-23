@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "ozon_profit_guard",
+  "front_man": "ozon_profit_guard_assistant",
+  "available": false,
+  "reason": "Static browser bundle; a zero-dep Python stdio MCP server and QwenPaw AgentHub package ship alongside this repo."
+}

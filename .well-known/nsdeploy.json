@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ozon_profit_guard",
+      "front_man": "ozon_profit_guard_assistant",
+      "aliases": [
+        "ozon_profit_guard",
+        "ozon_profit_guard_assistant"
+      ],
+      "url": "ozon_profit_guard"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

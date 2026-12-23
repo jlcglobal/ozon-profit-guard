@@ -1,0 +1,87 @@
+{
+  "brand": "Ozon Profit Guard — Cross-Border Agentic Commerce Arbiter",
+  "networks": [
+    {
+      "name": "ozon_profit_guard",
+      "front_man": "ozon_profit_guard_assistant",
+      "hocon": "./ozon_profit_guard.network.json",
+      "description": "Neuro-symbolic Russian cross-border e-commerce (OZON / WB) 2027 22% VAT arbiter: OGL 6-tier freight, volumetric box-compression optimizer, supplier peer negotiation, SVG cliff-aware ramp planner, and 12-SKU store audit.",
+      "tags": [
+        "agentified-website",
+        "agent-commerce",
+        "neuro-symbolic",
+        "vat-2027",
+        "pricing-arbiter"
+      ],
+      "sample_queries": [
+        "Audit all built-in SKUs for 2027 22% VAT risk, flag volumetric traps, and quote repack savings from the supplier peer.",
+        "Analyze TC-02 (240 CNY, 2200g, 45x35x25cm): compare supplier MOQ repack quotes vs price hike.",
+        "What are the OZON green-badge and ad DRR/CTR stop-loss guardrails?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8790"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the Carton Supplier Desk in allowed_peers only after the visitor agrees on the consent card. All pricing math runs locally in the browser with zero store credentials."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ozon_profit_guard",
+    "front_man": "ozon_profit_guard_assistant",
+    "available": false,
+    "reason": "Static browser bundle; a zero-dep Python stdio MCP server and QwenPaw AgentHub package ship alongside this repo."
+  },
+  "theme": {
+    "primary": "#111111"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ozon_profit_guard",
+        "front_man": "ozon_profit_guard_assistant",
+        "aliases": [
+          "ozon_profit_guard",
+          "ozon_profit_guard_assistant"
+        ],
+        "url": "ozon_profit_guard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_workbench_state",
+      "calc_ogl_profit",
+      "plan_price_hike",
+      "audit_sku_batch",
+      "lookup_crossborder_rules",
+      "optimize_sku_strategy",
+      "request_supplier_repack_quote",
+      "commit_repack_mandate"
+    ]
+  }
+}
