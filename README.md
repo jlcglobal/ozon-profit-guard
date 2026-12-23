@@ -1,6 +1,10 @@
 # Ozon Profit Guard: an agent website for Russia's 22% cross-border VAT
 
+[![CI](https://github.com/jlcglobal/ozon-profit-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/jlcglobal/ozon-profit-guard/actions/workflows/ci.yml)
+
 Live site: https://ozon-profit-guard.pages.dev · Supplier peer: https://carton-supplier-peer.pages.dev · Source: https://github.com/jlcglobal/ozon-profit-guard
+
+![Cross-Site Open Agentic Web Architecture](https://raw.githubusercontent.com/jlcglobal/ozon-profit-guard/main/docs/architecture.svg)
 
 Since **January 1, 2027**, orders shipped into Russia carry **22% VAT**, taken out of the tax-inclusive price (22/122, about 18% of what the buyer pays). Add OGL freight that jumps by tier and by volumetric weight, plus a marketplace rule that drops the green price badge when a price rises more than about 10% in one step, and many listings that made money in December lose money in January.
 
@@ -33,7 +37,8 @@ The browser engine and the Python engine in the QwenPaw plugin give the same res
 - **Batch audit.** Real store, a 12-SKU sample store, or your own CSV. Click any row to inspect it. Export the result as Markdown.
 - **Replay without a key.** A recorded trace of a real `qwen3.8-flash` run (2026-12-23), completely offline — no request is sent to the supplier peer during replay.
 - **Visitor consent on every peer call.** Both the AI agent path (official runtime consent card) and the page's **Supplier Quote** button ask before contacting the separate Carton Supplier Desk. Declining sends nothing.
-- **VAT status.** Shows days left before January 1, then `22% VAT LIVE · DAY N`.
+- **VAT status.** Shows days left before January 1, then `22% VAT LIVE · DAY N` automatically once the rule takes effect.
+- **Wildberries (WB) note.** Russia's 22% inclusive VAT (22/122 of retail price) applies to cross-border WB orders as well; edit the commission and freight fields above to check WB SKUs with the same engine.
 
 ## Linked site: Carton Supplier Desk
 
