@@ -135,6 +135,9 @@ const I18N = {
     topo_02: "02 VAT & Cliff",
     topo_03: "03 Ramp",
     topo_04: "04 Supplier Peer",
+    guide_1: "① Replay right",
+    guide_2: "② Drag box height slider",
+    guide_3: "③ Supplier quote asks consent first",
     sec_unit: "UNIT ECONOMICS",
     tab_tc01: "TC-01 · Low Ticket",
     tab_tc02: "TC-02 · Volumetric",
@@ -179,6 +182,9 @@ const I18N = {
     topo_02: "02 税改与悬崖",
     topo_03: "03 爬坡",
     topo_04: "04 包装厂对端",
+    guide_1: "① 点右侧回放",
+    guide_2: "② 拖滑块压矮箱子",
+    guide_3: "③ 询价先弹窗问你同不同意",
     sec_unit: "单品精算",
     tab_tc01: "TC-01 · 低客单",
     tab_tc02: "TC-02 · 抛货",
@@ -510,17 +516,17 @@ function buildRampSvg(curPrice, hike, be2027, priceCliff) {
 
   return `
     <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Price ramp trajectory vs 2027 breakeven floor">
-      ${lossH > 0 ? `<rect x="${padL}" y="${yBe.toFixed(1)}" width="${W - padL - padR}" height="${lossH.toFixed(1)}" fill="rgba(196,40,28,0.06)"/>` : ""}
-      <line x1="${padL}" y1="${yBe.toFixed(1)}" x2="${W - padR}" y2="${yBe.toFixed(1)}" stroke="#c4281c" stroke-width="1.1" stroke-dasharray="4 3"/>
-      <text x="${W - padR + 4}" y="${(yBe + 3).toFixed(1)}" fill="#c4281c" font-size="10" font-weight="700" font-family="monospace">BE ¥${be2027.toFixed(0)}</text>
+      ${lossH > 0 ? `<rect x="${padL}" y="${yBe.toFixed(1)}" width="${W - padL - padR}" height="${lossH.toFixed(1)}" fill="rgba(138,63,63,0.08)"/>` : ""}
+      <line x1="${padL}" y1="${yBe.toFixed(1)}" x2="${W - padR}" y2="${yBe.toFixed(1)}" stroke="#8a3f3f" stroke-width="1.1" stroke-dasharray="4 3"/>
+      <text x="${W - padR + 4}" y="${(yBe + 3).toFixed(1)}" fill="#8a3f3f" font-size="10" font-weight="700" font-family="monospace">BE ¥${be2027.toFixed(0)}</text>
       ${
         yCliff !== null
-          ? `<line x1="${padL}" y1="${yCliff.toFixed(1)}" x2="${W - padR}" y2="${yCliff.toFixed(1)}" stroke="#a15c07" stroke-width="1.2" stroke-dasharray="2 2"/>
-             <text x="${W - padR + 4}" y="${Math.max(10, Math.abs(yCliff - yBe) < 12 ? yCliff - 6 : yCliff + 3).toFixed(1)}" fill="#a15c07" font-size="10" font-weight="700" font-family="monospace">CLIFF ¥${priceCliff.cliff_cny}</text>`
+          ? `<line x1="${padL}" y1="${yCliff.toFixed(1)}" x2="${W - padR}" y2="${yCliff.toFixed(1)}" stroke="#7a5615" stroke-width="1.2" stroke-dasharray="2 2"/>
+             <text x="${W - padR + 4}" y="${Math.max(10, Math.abs(yCliff - yBe) < 12 ? yCliff - 6 : yCliff + 3).toFixed(1)}" fill="#7a5615" font-size="10" font-weight="700" font-family="monospace">CLIFF ¥${priceCliff.cliff_cny}</text>`
           : ""
       }
-      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#d9d6cc" stroke-width="1"/>
-      <polyline class="ramp-line" pathLength="1" points="${poly}" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>
+      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#dad6cd" stroke-width="1"/>
+      <polyline class="ramp-line" pathLength="1" points="${poly}" fill="none" stroke="#1f1d1a" stroke-width="2" stroke-linejoin="round"/>
       ${pts
         .map((p, i) => {
           const x = xOf(i).toFixed(1);
@@ -529,9 +535,9 @@ function buildRampSvg(curPrice, hike, be2027, priceCliff) {
           const isBelowBe = p.price < be2027;
           const putBelow = isBelowBe && (H - padB - y) > 16;
           const labelY = putBelow ? y + 13 : Math.max(11, y - 8);
-          return `<circle class="ramp-pt" style="--i:${i}" cx="${x}" cy="${y.toFixed(1)}" r="${isLast ? 4.4 : 3.4}" fill="${isBelowBe ? "#c4281c" : isLast ? "#166534" : "#111111"}" stroke="#ffffff" stroke-width="1"/>
-                  <text class="ramp-lbl" style="--i:${i}" x="${x}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${isBelowBe ? "#c4281c" : "#111111"}" font-family="monospace">¥${p.price.toFixed(0)}</text>
-                  <text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#787770" font-family="monospace">${p.label}</text>`;
+          return `<circle class="ramp-pt" style="--i:${i}" cx="${x}" cy="${y.toFixed(1)}" r="${isLast ? 4.4 : 3.4}" fill="${isBelowBe ? "#8a3f3f" : isLast ? "#456136" : "#1f1d1a"}" stroke="#fbfbf9" stroke-width="1"/>
+                  <text class="ramp-lbl" style="--i:${i}" x="${x}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${isBelowBe ? "#8a3f3f" : "#1f1d1a"}" font-family="monospace">¥${p.price.toFixed(0)}</text>
+                  <text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#67625b" font-family="monospace">${p.label}</text>`;
         })
         .join("")}
     </svg>
