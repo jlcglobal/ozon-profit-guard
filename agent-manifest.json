@@ -5,7 +5,7 @@
       "name": "ozon_profit_guard",
       "front_man": "ozon_profit_guard_assistant",
       "hocon": "./ozon_profit_guard.network.json",
-      "description": "Neuro-symbolic Russian cross-border e-commerce (OZON / WB) 2027 22% VAT arbiter: OGL 6-tier freight, volumetric box-compression optimizer, supplier peer negotiation, SVG cliff-aware ramp planner, and 12-SKU store audit.",
+      "description": "Russian cross-border e-commerce (OZON / Wildberries) 2027 22% VAT arbiter: OGL 6-tier freight, volumetric box-compression optimizer, separate supplier peer quotes, cliff-aware safe ramp planner, and 25 de-identified live store SKUs.",
       "tags": [
         "agentified-website",
         "agent-commerce",
@@ -41,7 +41,7 @@
     "reason": "Static browser bundle; a zero-dep Python stdio MCP server and QwenPaw AgentHub package ship alongside this repo."
   },
   "theme": {
-    "primary": "#111111"
+    "primary": "#1f1d1a"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",
