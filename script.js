@@ -176,21 +176,21 @@ const I18N = {
     btn_replay: "▶ Replay 3-Agent Trace (No Key)",
   },
   zh: {
-    peer_link: "包装厂对端 ↗",
-    source_link: "122★ 源码 ↗",
-    topo_01: "01 主仲裁",
-    topo_02: "02 税改与悬崖",
-    topo_03: "03 爬坡",
-    topo_04: "04 包装厂对端",
-    guide_1: "① 点右侧回放",
-    guide_2: "② 拖滑块压矮箱子",
-    guide_3: "③ 询价先弹窗问你同不同意",
-    sec_unit: "单品精算",
-    tab_tc01: "TC-01 · 低客单",
-    tab_tc02: "TC-02 · 抛货",
-    tab_tc03: "TC-03 · 超 €200",
-    lbl_purchase: "采购 (¥)",
-    lbl_domestic: "国内 (¥)",
+    peer_link: "纸箱厂报价 ↗",
+    source_link: "122★ 开源仓库 ↗",
+    topo_01: "01 汇总",
+    topo_02: "02 算税与运费",
+    topo_03: "03 分轮调价",
+    topo_04: "04 纸箱厂报价",
+    guide_1: "① 点右侧看回放",
+    guide_2: "② 拖动滑块调低箱高",
+    guide_3: "③ 询价前会先弹窗确认",
+    sec_unit: "单品核算",
+    tab_tc01: "小件 · 车载收纳盒",
+    tab_tc02: "抛重 · 露营灯",
+    tab_tc03: "高价 · 投影仪",
+    lbl_purchase: "进价 (¥)",
+    lbl_domestic: "国内段 (¥)",
     lbl_retail: "售价 (¥)",
     lbl_comm: "佣金 (%)",
     lbl_weight: "实重 (g)",
@@ -201,26 +201,26 @@ const I18N = {
     lbl_eur: "元/欧元",
     lbl_vat: "税率 (%)",
     slider_lbl: "箱高",
-    btn_quote_peer: "⇄ 包装厂询价",
-    btn_add_sku: "+ 加入批量",
-    sec_batch: "批量体检",
-    btn_load_12: "12 款店铺",
-    btn_load_real: "真实店铺 · 25 款",
-    footer_note: "数据口径（截至 2026-12-23）：OGL 6 档运费表（Big 档按 L×W×H/12 计抛）；2027-01-01 起 22% 增值税按含税售价 22/122 计算；汇率 12.32 / 7.85 可在上方修改。纸箱报价为演示价目表。",
-    btn_rerun: "3 组样本",
+    btn_quote_peer: "⇄ 获取纸箱报价",
+    btn_add_sku: "+ 加入清单",
+    sec_batch: "批量测算",
+    btn_load_12: "12 款示例",
+    btn_load_real: "25 款在售实测",
+    footer_note: "数据口径（截至 2026-12-23）：OGL 6 档运费表（大件按 长×宽×高÷12 计算体积重）；2027 年 1 月 1 日起按含税售价 22/122 扣 22% 增值税；汇率 12.32 / 7.85 可在上方修改。纸箱报价为演示数据。",
+    btn_rerun: "3 款示例",
     btn_csv: "导入 CSV",
     btn_tpl: "模板",
     btn_export: "导出 .md",
-    th_status: "等级",
+    th_status: "状态",
     th_tier: "档位 / 运费",
     th_2026: "2026",
     th_2027: "2027",
     th_target: "目标价",
-    agent_heading: "多智能体运行时",
-    qp_1: "↗ 体检 + 报价",
-    qp_2: "↗ TC-02 对比",
-    qp_3: "↗ 红线规则",
-    btn_replay: "▶ 免 Key 回放 3-Agent 轨迹",
+    agent_heading: "智能助手",
+    qp_1: "↗ 测算与报价",
+    qp_2: "↗ 露营灯对比",
+    qp_3: "↗ 调价与广告规则",
+    btn_replay: "▶ 回放演示流程（免密钥）",
   },
 };
 
@@ -495,8 +495,8 @@ export function auditSkuBatch(skus = SAMPLE_SKUS) {
   return { summary, items, ads_guardrail: CROSSBORDER_RULES.ads_sop.rules };
 }
 
-function buildRampSvg(curPrice, hike, be2027, priceCliff) {
-  const pts = [{ label: "R0", price: curPrice }, ...(hike.steps || []).map((s) => ({ label: `R${s.round}`, price: s.to_price }))];
+function buildRampSvg(curPrice, hike, be2027, priceCliff, zh = false) {
+  const pts = [{ label: zh ? "现价" : "R0", price: curPrice }, ...(hike.steps || []).map((s) => ({ label: zh ? `第${s.round}轮` : `R${s.round}`, price: s.to_price }))];
   const allVals = [...pts.map((p) => p.price), be2027, ...(priceCliff ? [priceCliff.cliff_cny] : [])];
   const minV = Math.min(...allVals) * 0.90;
   const maxV = Math.max(...allVals) * 1.10;
@@ -518,11 +518,11 @@ function buildRampSvg(curPrice, hike, be2027, priceCliff) {
     <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Price ramp trajectory vs 2027 breakeven floor">
       ${lossH > 0 ? `<rect x="${padL}" y="${yBe.toFixed(1)}" width="${W - padL - padR}" height="${lossH.toFixed(1)}" fill="rgba(138,63,63,0.08)"/>` : ""}
       <line x1="${padL}" y1="${yBe.toFixed(1)}" x2="${W - padR}" y2="${yBe.toFixed(1)}" stroke="#8a3f3f" stroke-width="1.1" stroke-dasharray="4 3"/>
-      <text x="${W - padR + 4}" y="${(yBe + 3).toFixed(1)}" fill="#8a3f3f" font-size="10" font-weight="700" font-family="monospace">BE ¥${be2027.toFixed(0)}</text>
+      <text x="${W - padR + 4}" y="${(yBe + 3).toFixed(1)}" fill="#8a3f3f" font-size="10" font-weight="700" font-family="monospace">${zh ? "保本" : "BE"} ¥${be2027.toFixed(0)}</text>
       ${
         yCliff !== null
           ? `<line x1="${padL}" y1="${yCliff.toFixed(1)}" x2="${W - padR}" y2="${yCliff.toFixed(1)}" stroke="#7a5615" stroke-width="1.2" stroke-dasharray="2 2"/>
-             <text x="${W - padR + 4}" y="${Math.max(10, Math.abs(yCliff - yBe) < 12 ? yCliff - 6 : yCliff + 3).toFixed(1)}" fill="#7a5615" font-size="10" font-weight="700" font-family="monospace">CLIFF ¥${priceCliff.cliff_cny}</text>`
+             <text x="${W - padR + 4}" y="${Math.max(10, Math.abs(yCliff - yBe) < 12 ? yCliff - 6 : yCliff + 3).toFixed(1)}" fill="#7a5615" font-size="10" font-weight="700" font-family="monospace">${zh ? "跳档" : "CLIFF"} ¥${priceCliff.cliff_cny}</text>`
           : ""
       }
       <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#dad6cd" stroke-width="1"/>
@@ -602,12 +602,12 @@ class WorkbenchPage {
       dialog.setAttribute("aria-labelledby", "peer-consent-title");
       const h = document.createElement("h2");
       h.id = "peer-consent-title";
-      h.textContent = zh ? `允许联系包装厂对端 ${host}？` : `Contact supplier peer ${host}?`;
+      h.textContent = zh ? `允许请求纸箱厂演示站 ${host} 吗？` : `Contact supplier peer ${host}?`;
       h.tabIndex = -1;
       h.autofocus = true;
       const p = document.createElement("p");
       p.textContent = zh
-        ? "此操作会向独立纸箱厂站点请求公开的 MOQ 50/200/500 价目表，不包含店铺凭证或个人信息。"
+        ? "只会向独立的纸箱厂演示站获取公开的 50/200/500 起订量报价表，不发送店铺账号或个人信息。"
         : "This fetches the public MOQ 50/200/500 rate-card module from the separate carton supplier site. No store credentials or personal data are sent.";
       const req = document.createElement("pre");
       req.textContent = String(previewText || "").slice(0, 140);
@@ -857,8 +857,8 @@ class WorkbenchPage {
       catch { return "peer site"; }
     })();
     const titleText = q.recorded
-      ? (zh ? "录制快照 · 包装厂报价（未联网）" : "RECORDED SNAPSHOT · SUPPLIER QUOTE (OFFLINE)")
-      : (zh ? `包装厂报价 · 来自 ${safeHost}` : `SUPPLIER QUOTE · FROM ${safeHost}`);
+      ? (zh ? "演示快照 · 纸箱报价（未联网）" : "RECORDED SNAPSHOT · SUPPLIER QUOTE (OFFLINE)")
+      : (zh ? `纸箱报价 · 来自 ${safeHost}` : `SUPPLIER QUOTE · FROM ${safeHost}`);
     el.innerHTML = `
       <div class="peer-quote-card">
         <div class="opt-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -866,7 +866,7 @@ class WorkbenchPage {
           <span>${escapeHtml(q.dimension_spec)}</span>
         </div>
         <table>
-          <thead><tr><th>MOQ</th><th class="num">${zh ? "纸箱差价" : "BOX DELTA"}</th><th class="num">${zh ? "刀模摊销" : "DIE/UNIT"}</th><th class="num">${zh ? "单件净赚" : "NET GAIN"}</th><th class="num">${zh ? "整批净省" : "BATCH GAIN"}</th><th class="num">${zh ? "交期" : "LEAD"}</th></tr></thead>
+          <thead><tr><th>${zh ? "起订量" : "MOQ"}</th><th class="num">${zh ? "纸箱差价" : "BOX DELTA"}</th><th class="num">${zh ? "模具均摊" : "DIE/UNIT"}</th><th class="num">${zh ? "单件净省" : "NET GAIN"}</th><th class="num">${zh ? "整批净省" : "BATCH GAIN"}</th><th class="num">${zh ? "工期" : "LEAD"}</th></tr></thead>
           <tbody>
             ${(q.quotes || [])
               .map((t) => {
@@ -875,12 +875,12 @@ class WorkbenchPage {
                 const cls = net >= 0 ? "pos" : "neg";
                 const sign = net >= 0 ? "+" : "";
                 return `<tr class="${t.recommended ? "rec-tier" : ""}">
-                <td><strong>MOQ ${escapeHtml(t.moq)}</strong>${t.recommended ? ' <span class="badge badge-safe">BEST</span>' : ""}</td>
+                <td><strong>${zh ? `${escapeHtml(t.moq)} 个` : `MOQ ${escapeHtml(t.moq)}`}</strong>${t.recommended ? ` <span class="badge badge-safe">${zh ? "推荐" : "BEST"}</span>` : ""}</td>
                 <td class="num">¥${Number(t.unit_delta_cny || 0).toFixed(2)}</td>
                 <td class="num">¥${Number(t.amortized_die_cny || 0).toFixed(2)}</td>
                 <td class="num ${cls}">${sign}¥${net.toFixed(2)}</td>
                 <td class="num ${cls}"><strong>${batch >= 0 ? "+" : ""}¥${batch.toLocaleString()}</strong></td>
-                <td class="num">${escapeHtml(t.lead_days)}d</td>
+                <td class="num">${escapeHtml(t.lead_days)}${zh ? "天" : "d"}</td>
               </tr>`;
               })
               .join("")}
@@ -888,7 +888,7 @@ class WorkbenchPage {
         </table>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap;">
           <span class="muted">${escapeHtml(q.note)}</span>
-          <button type="button" class="btn-solid" id="btn-demo-mandate">${zh ? "签署模拟压箱委托 (MOQ 200)" : "Approve Demo Mandate (MOQ 200)"}</button>
+          <button type="button" class="btn-solid" id="btn-demo-mandate">${zh ? "生成演示回执（200 个）" : "Approve Demo Mandate (MOQ 200)"}</button>
         </div>
         ${this.lastMandate ? `<div class="mandate-receipt">✓ ${escapeHtml(this.lastMandate.mode)} · ${escapeHtml(this.lastMandate.mandate_id)} · ${escapeHtml(this.lastMandate.sku_id)} · MOQ ${escapeHtml(this.lastMandate.moq)} · ${escapeHtml(this.lastMandate.target_height_cm)}cm</div>` : ""}
       </div>
@@ -912,11 +912,11 @@ class WorkbenchPage {
     document.getElementById("btn-replay-close")?.addEventListener("click", () => { feed.hidden = true; });
     const steps = zh
       ? [
-          { node: "node-coordinator", cls: "", title: "01 主仲裁官", ms: "0ms", body: "TC-02 抛货 + 2027 22% 税改 + MOQ 压箱询价" },
-          { node: "node-analyst", cls: "", title: "02 audit_sku_batch(3)", ms: "1ms", body: "TC-01: +7.61 → −10.42 | TC-02: +33.18 → −10.10 | TC-03: >€200" },
-          { node: "node-strategist", cls: "", title: "03 optimize_sku_strategy", ms: "1ms", body: "压箱 25→16.7cm 省 ¥17.73/单 → 净利翻正 +¥7.63 (3 轮安全涨价)" },
-          { node: "node-peer", cls: "peer", title: "04 carton_supplier_peer", ms: "2ms", body: "MOQ 200 ★ 净赚 +¥16.23/单 · 整批 +¥3,246" },
-          { node: "node-coordinator", cls: "final", title: "✓ 仲裁结论", ms: "DONE", body: "优先压箱 MOQ 200 (+¥3,246)，再视余利决定是否小幅补涨。" },
+          { node: "node-coordinator", cls: "", title: "01 汇总", ms: "0ms", body: "露营灯（按体积计费）· 算清 22% 增值税和换箱成本" },
+          { node: "node-analyst", cls: "", title: "02 批量算账（3 款）", ms: "1ms", body: "小件: +7.61 → −10.42 | 露营灯: +33.18 → −10.10 | 投影仪: 超 €200" },
+          { node: "node-strategist", cls: "", title: "03 计算压箱与调价", ms: "1ms", body: "箱高从 25 降到 16.7cm 省 ¥17.73/件 → 利润翻正 +¥7.63（不换箱需分 3 轮涨）" },
+          { node: "node-peer", cls: "peer", title: "04 纸箱厂报价", ms: "2ms", body: "200 个起订（推荐）净省 +¥16.23/件 · 整批 +¥3,246" },
+          { node: "node-coordinator", cls: "final", title: "✓ 结论", ms: "完成", body: "优先压箱换 200 个演示规格（+¥3,246），再视余利决定要不要小幅补涨。" },
         ]
       : [
           { node: "node-coordinator", cls: "", title: "01 ARBITER", ms: "0ms", body: "TC-02 volumetric trap + 2027 VAT + MOQ repack" },
@@ -939,7 +939,7 @@ class WorkbenchPage {
       recorded: true,
       supplier: "Yiwu Flat-Pack Carton Peer (Recorded Demo)",
       dimension_spec: "45x35x16.7cm (height trimmed 33.2%)",
-      note: zh ? "录制轨迹里的报价快照（未向对端发起请求）。点上方“包装厂询价”可弹窗授权后实时获取。" : "Recorded snapshot from the trace (no request sent to the peer). Click Supplier Quote above to fetch live with consent.",
+      note: zh ? "演示回放里的报价快照（未联网）。点上方「获取纸箱报价」会先弹窗确认再实时请求。" : "Recorded snapshot from the trace (no request sent to the peer). Click Supplier Quote above to fetch live with consent.",
       quotes: [
         { moq: 50, unit_delta_cny: 1.8, amortized_die_cny: 2.4, net_gain_per_unit_cny: 13.53, total_batch_gain_cny: 677, lead_days: 5, recommended: false },
         { moq: 200, unit_delta_cny: 0.9, amortized_die_cny: 0.6, net_gain_per_unit_cny: 16.23, total_batch_gain_cny: 3246, lead_days: 6, recommended: true },
@@ -1077,8 +1077,12 @@ class WorkbenchPage {
       if (st.textContent?.includes("Live") || st.textContent?.includes("实时")) {
         st.textContent = zh ? "实时模型已连接" : "Live · LLM Ready";
       } else {
-        st.textContent = zh ? "免 Key 可回放" : "No key needed for Replay";
+        st.textContent = zh ? "回放免密钥" : "No key needed for Replay";
       }
+    }
+    const lt = document.getElementById("live-trace");
+    if (lt && (lt.textContent?.includes("READY") || lt.textContent?.includes("就绪"))) {
+      lt.textContent = this.lang === "zh" ? "就绪 · 8 个本地计算工具" : "READY · 8 deterministic tools";
     }
     this.updateCountdown();
     this.updateAssumptionsSummary();
@@ -1129,13 +1133,22 @@ class WorkbenchPage {
     const pct = (v) => ((v / denom) * 100).toFixed(1);
     const wrongVat = round2(res.sale_price_cny * (this.assumptions.vat_2027_pct / 100));
 
+    const tierZhMap = {
+      "OGL Extra Small": "轻小件",
+      "OGL Budget": "经济档",
+      "OGL Small": "小件（实重）",
+      "OGL Big (Volumetric)": "大件（计抛）",
+      "OGL Premium Small": "高价小件",
+      "OGL Premium Big (Volumetric)": "高价大件（计抛）",
+    };
+    const tierLabel = zh ? (tierZhMap[res.ogl.tier] || res.ogl.tier || "超限") : (res.ogl.tier || "N/A");
     const chipsEl = document.getElementById("action-status-chips");
     const hasLedgerFreight = this.activeSku.manual_freight_cny != null;
     if (chipsEl) {
       chipsEl.innerHTML = `<span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span>`
-        + `<span>${escapeHtml(res.ogl.tier || "N/A")} · ¥${freight}${hasLedgerFreight ? (zh ? " (账本)" : " (ledger)") : ""}</span>`
-        + (res.ogl.volumetric_triggered ? `<span class="neg">${zh ? "抛重" : "DIM"} ${res.ogl.charge_g}g</span>` : "")
-        + `<span>€${res.eur_value}${res.eur_200_threshold_status === "over_200_eur_duty_applies" ? (zh ? " 关税" : " duty") : ""}</span>`;
+        + `<span>${escapeHtml(tierLabel)} · ¥${freight}${hasLedgerFreight ? (zh ? "（账本）" : " (ledger)") : ""}</span>`
+        + (res.ogl.volumetric_triggered ? `<span class="neg">${zh ? "计抛" : "DIM"} ${res.ogl.charge_g}g</span>` : "")
+        + `<span>€${res.eur_value}${res.eur_200_threshold_status === "over_200_eur_duty_applies" ? (zh ? " 需交关税" : " duty") : ""}</span>`;
     }
 
     el.innerHTML = `
@@ -1143,12 +1156,12 @@ class WorkbenchPage {
         <div class="kpi-card">
           <div class="kpi-label">${zh ? "2026 净利" : "2026 NET"}</div>
           <div class="kpi-val ${res.profit_2026_cny < 0 ? "neg" : ""}">¥${res.profit_2026_cny.toFixed(2)}</div>
-          <div class="kpi-sub">BE ¥${res.breakeven_2026_cny.toFixed(2)}</div>
+          <div class="kpi-sub">${zh ? "保本" : "BE"} ¥${res.breakeven_2026_cny.toFixed(2)}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">${zh ? "2027 不涨" : "2027 NET"}</div>
           <div class="kpi-val ${p27 < 0 ? "neg" : "pos"}">¥${p27.toFixed(2)}</div>
-          <div class="kpi-sub">VAT −¥${vat.toFixed(2)}</div>
+          <div class="kpi-sub">${zh ? "税额" : "VAT"} −¥${vat.toFixed(2)}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">${zh ? "2027 保本" : "BREAKEVEN"}</div>
@@ -1158,7 +1171,7 @@ class WorkbenchPage {
         <div class="kpi-card">
           <div class="kpi-label">${zh ? "稳利目标" : "TARGET"}</div>
           <div class="kpi-val">¥${res.vat_2027.suggest_price_keep_profit_cny.toFixed(2)}</div>
-          <div class="kpi-sub">${hike.rounds_needed}${zh ? "轮" : "r"} · ≥${opt.min_lead_days_before_deadline}d</div>
+          <div class="kpi-sub">${zh ? `分 ${hike.rounds_needed} 轮 · 至少 ${opt.min_lead_days_before_deadline} 天` : `${hike.rounds_needed}r · ≥${opt.min_lead_days_before_deadline}d`}</div>
         </div>
       </div>
 
@@ -1171,27 +1184,27 @@ class WorkbenchPage {
           ${profitPos > 0 ? `<div class="seg seg-profit" style="width:${pct(profitPos)}%"></div>` : ""}
         </div>
         <div class="chart-legend">
-          <span class="leg-item"><i class="leg-dot seg-cogs"></i>${zh ? "货源" : "COGS"} ¥${cogs.toFixed(0)}</span>
+          <span class="leg-item"><i class="leg-dot seg-cogs"></i>${zh ? "货款" : "COGS"} ¥${cogs.toFixed(0)}</span>
           <span class="leg-item"><i class="leg-dot seg-freight"></i>${zh ? "运费" : "OGL"} ¥${freight.toFixed(1)}</span>
-          <span class="leg-item"><i class="leg-dot seg-platform"></i>${zh ? "杂费" : "Fees"} ¥${platform.toFixed(1)}</span>
-          <span class="leg-item"><i class="leg-dot seg-vat"></i>VAT ¥${vat.toFixed(1)}</span>
+          <span class="leg-item"><i class="leg-dot seg-platform"></i>${zh ? "佣金杂费" : "Fees"} ¥${platform.toFixed(1)}</span>
+          <span class="leg-item"><i class="leg-dot seg-vat"></i>${zh ? "增值税" : "VAT"} ¥${vat.toFixed(1)}</span>
           <span class="leg-item"><i class="leg-dot seg-profit"></i><strong class="${p27 < 0 ? "neg" : "pos"}">¥${p27.toFixed(2)}</strong></span>
         </div>
       </div>
 
       <div class="proof-grid">
         <div class="panel-box">
-          <div class="opt-title">${zh ? "爬坡轨迹" : "RAMP TRAJECTORY"}</div>
-          <div class="svg-wrap">${buildRampSvg(res.sale_price_cny, hike, res.vat_2027.breakeven_2027_cny, opt.price_cliff_warning)}</div>
+          <div class="opt-title">${zh ? "分轮调价路径" : "RAMP TRAJECTORY"}</div>
+          <div class="svg-wrap">${buildRampSvg(res.sale_price_cny, hike, res.vat_2027.breakeven_2027_cny, opt.price_cliff_warning, zh)}</div>
         </div>
         <div class="panel-box">
-          <div class="opt-title">${zh ? "普通 AI vs 本仲裁" : "CHATBOT VS ARBITER"}</div>
+          <div class="opt-title">${zh ? "直接问 AI vs 本工具" : "CHATBOT VS ARBITER"}</div>
           <table class="compact-vs">
-            <thead><tr><th></th><th>${zh ? "普通 AI" : "Chatbot"}</th><th>${zh ? "本仲裁" : "Arbiter"}</th></tr></thead>
+            <thead><tr><th></th><th>${zh ? "直接问 AI" : "Chatbot"}</th><th>${zh ? "本工具" : "Arbiter"}</th></tr></thead>
             <tbody>
-              <tr><td>VAT</td><td class="bad">×22% (¥${wrongVat})</td><td class="good">22/122 (¥${vat})</td></tr>
-              <tr><td>${zh ? "物流" : "DIM"}</td><td class="bad">${zh ? "漏算抛重" : "Missed /12"}</td><td class="good">${opt.box_micro_trim ? (zh ? `压箱省 ¥${opt.box_micro_trim.freight_saved_cny}` : `−¥${opt.box_micro_trim.freight_saved_cny}/u`) : (zh ? "6档校验" : "6 tiers OK")}</td></tr>
-              <tr><td>${zh ? "调价" : "Hike"}</td><td class="bad">+${res.vat_2027.required_hike_pct}% 1-shot</td><td class="good">${hike.rounds_needed}${zh ? "轮" : "r"} ≤9.5%</td></tr>
+              <tr><td>${zh ? "税额" : "VAT"}</td><td class="bad">×22% (¥${wrongVat})</td><td class="good">22/122 (¥${vat})</td></tr>
+              <tr><td>${zh ? "体积重" : "DIM"}</td><td class="bad">${zh ? "漏算体积重" : "Missed /12"}</td><td class="good">${opt.box_micro_trim ? (zh ? `压箱省 ¥${opt.box_micro_trim.freight_saved_cny}` : `−¥${opt.box_micro_trim.freight_saved_cny}/u`) : (zh ? "6档已核" : "6 tiers OK")}</td></tr>
+              <tr><td>${zh ? "调价" : "Hike"}</td><td class="bad">${zh ? `+${res.vat_2027.required_hike_pct}% 一次猛涨` : `+${res.vat_2027.required_hike_pct}% 1-shot`}</td><td class="good">${zh ? `分 ${hike.rounds_needed} 轮 ≤9.5%` : `${hike.rounds_needed}r ≤9.5%`}</td></tr>
             </tbody>
           </table>
         </div>
@@ -1199,8 +1212,8 @@ class WorkbenchPage {
 
       <div class="panel-box" style="margin-top:12px;">
         <div class="opt-title" style="display:flex;justify-content:space-between;">
-          <span>${zh ? "成本/汇率 × 税率 压力矩阵" : "COST × VAT MATRIX"}</span>
-          <span>${opt.price_cliff_warning ? (zh ? `⚠ 跨 ¥${opt.price_cliff_warning.cliff_cny} 悬崖 (+¥${opt.price_cliff_warning.freight_jump_cny})` : `⚠ Crosses ¥${opt.price_cliff_warning.cliff_cny} (+¥${opt.price_cliff_warning.freight_jump_cny})`) : (zh ? "路径无悬崖" : "Cliffs clear")}</span>
+          <span>${zh ? "成本 × 税率 测算表" : "COST × VAT MATRIX"}</span>
+          <span>${opt.price_cliff_warning ? (zh ? `⚠ 跨过 ¥${opt.price_cliff_warning.cliff_cny} 运费跳档点 (+¥${opt.price_cliff_warning.freight_jump_cny})` : `⚠ Crosses ¥${opt.price_cliff_warning.cliff_cny} (+¥${opt.price_cliff_warning.freight_jump_cny})`) : (zh ? "未触及运费跳档" : "Cliffs clear")}</span>
         </div>
         <table class="stress-table">
           <thead><tr><th>${zh ? "场景" : "COST"}</th><th>0%</th><th>15%</th><th>22%</th></tr></thead>
@@ -1236,9 +1249,18 @@ class WorkbenchPage {
     const tbody = document.getElementById("audit-tbody");
     const s = this.lastAudit.summary;
     const zh = this.lang === "zh";
+    const riskZh = { CRITICAL: "亏损", WARNING: "偏薄", SAFE: "安全" };
+    const tierZhMap2 = {
+      "OGL Extra Small": "轻小件",
+      "OGL Budget": "经济档",
+      "OGL Small": "小件（实重）",
+      "OGL Big (Volumetric)": "大件（计抛）",
+      "OGL Premium Small": "高价小件",
+      "OGL Premium Big (Volumetric)": "高价大件（计抛）",
+    };
     if (bar) {
       bar.innerHTML = zh
-        ? `<span>总计 ${s.total}</span><span class="neg">亏损高危 ${s.critical}</span><span class="pos">安全 ${s.safe}</span><span class="neg">抛货 ${s.volumetric_alerts}</span><span>超€200 ${s.over_200_eur}</span>`
+        ? `<span>共 ${s.total} 款</span><span class="neg">亏损 ${s.critical}</span><span class="pos">安全 ${s.safe}</span><span class="neg">计抛 ${s.volumetric_alerts}</span><span>超 €200 ${s.over_200_eur}</span>`
         : `<span>TOTAL: ${s.total}</span><span class="neg">CRITICAL: ${s.critical}</span><span class="pos">SAFE: ${s.safe}</span><span class="neg">VOLUMETRIC: ${s.volumetric_alerts}</span><span>OVER €200: ${s.over_200_eur}</span>`;
     }
     if (!tbody) return;
@@ -1247,11 +1269,11 @@ class WorkbenchPage {
         (it, i) => `
         <tr class="sku-row ${it.sku_id && it.sku_id === this.activeSku.sku_id ? "selected" : ""}" data-sku-idx="${i}">
           <td><strong>${escapeHtml(it.sku_id)}</strong><br><span class="muted">${escapeHtml(it.name)}</span></td>
-          <td><span class="badge badge-${escapeHtml(it.risk_level.toLowerCase())}">${escapeHtml(it.risk_level)}</span></td>
-          <td>${escapeHtml(it.ogl_tier || (zh ? "超限禁运 (>200cm)" : "Oversized (>200cm)"))}<br><span class="muted">${it.ogl_tier ? `¥${it.freight_cny}` : "N/A"}${it.volumetric_triggered ? (zh ? " · 抛重!" : " · Vol!") : ""}</span></td>
+          <td><span class="badge badge-${escapeHtml(it.risk_level.toLowerCase())}">${escapeHtml(zh ? (riskZh[it.risk_level] || it.risk_level) : it.risk_level)}</span></td>
+          <td>${escapeHtml(zh ? (tierZhMap2[it.ogl_tier] || it.ogl_tier || "超限禁运 (>200cm)") : (it.ogl_tier || "Oversized (>200cm)"))}<br><span class="muted">${it.ogl_tier ? `¥${it.freight_cny}` : "N/A"}${it.volumetric_triggered ? (zh ? " · 计抛" : " · Vol!") : ""}</span></td>
           <td class="num">¥${it.profit_2026_cny.toFixed(2)}</td>
           <td class="num ${it.profit_2027_no_hike_cny < 0 ? "neg" : "pos"}"><strong>¥${it.profit_2027_no_hike_cny.toFixed(2)}</strong></td>
-          <td class="num">¥${it.suggest_price_2027_cny.toFixed(2)}<br><span class="muted">${it.hike_rounds_needed}${zh ? "轮" : "r"}</span></td>
+          <td class="num">¥${it.suggest_price_2027_cny.toFixed(2)}<br><span class="muted">${zh ? `分 ${it.hike_rounds_needed} 轮` : `${it.hike_rounds_needed}r`}</span></td>
         </tr>`
       )
       .join("");
