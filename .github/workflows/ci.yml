@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run deterministic JS engine tests
+        run: node --test tests/*.test.mjs
+      - name: Validate Open Agentic Web manifests and peer origins
+        run: |
+          node -e "const fs=require('node:fs'); for(const f of ['agent-manifest.json','agent-mcp.json','ozon_profit_guard.network.json','links.json','data/real_store_case.json']) JSON.parse(fs.readFileSync(f,'utf8')); const m=JSON.parse(fs.readFileSync('agent-manifest.json','utf8')); if(!Array.isArray(m.allowed_peers)||!m.allowed_peers.every(u=>u.startsWith('https://'))) throw new Error('bad peer'); console.log('OK', m.allowed_peers);"
