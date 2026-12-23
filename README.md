@@ -1,5 +1,7 @@
 # Ozon Profit Guard: an agent website for Russia's 22% cross-border VAT
 
+Live site: https://ozon-profit-guard.pages.dev · Supplier peer: https://carton-supplier-peer.pages.dev · Source: https://github.com/jlcglobal/ozon-profit-guard
+
 Since **January 1, 2027**, orders shipped into Russia carry **22% VAT**, taken out of the tax-inclusive price (22/122, about 18% of what the buyer pays). Add OGL freight that jumps by tier and by volumetric weight, plus a marketplace rule that drops the green price badge when a price rises more than about 10% in one step, and many listings that made money in December lose money in January.
 
 General chatbots get this wrong in three ways: they apply 22% to cost instead of price, they guess freight tiers, and they recommend one big price jump that kills the badge.
@@ -37,7 +39,7 @@ The browser engine and the Python engine in the QwenPaw plugin give the same res
 
 Cutting a carton only pays if the box costs less than the freight it saves. So the assistant asks a separate site, the **Carton Supplier Desk** (its own repository and its own origin), for MOQ 50 / 200 / 500 quotes.
 
-- Network URL: `http://localhost:8790/carton_supplier_peer` locally; the https URL once hosted. It is listed in `allowed_peers`, in the calling agents' `tools` and in `link_labels`.
+- Network URL: `https://carton-supplier-peer.pages.dev/carton_supplier_peer` (live HTTPS site, separate origin and repository). It is listed in `allowed_peers`, in the calling agents' `tools` and in `link_labels`.
 - Before anything is sent, the chat shows the official consent card with the partner's host and the first 140 characters of the request. **Always allow** skips the card for that host until the page is reloaded.
 - The request holds only carton sizes and the freight saved. The assistant is told never to include names, emails or order codes; the runtime does not filter it, so the visitor checks it on the card.
 - The partner's network runs in this browser on the visitor's own key, with only the two read actions its bridge shares (`get_moq_rate_card`, `quote_flatpack_repack`). A call costs more tokens than the card's estimate (about 2,500 in our tests).

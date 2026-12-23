@@ -19,7 +19,7 @@
     }
   },
   "link_labels": {
-    "http://localhost:8790/carton_supplier_peer": "Carton Supplier Desk"
+    "https://carton-supplier-peer.pages.dev/carton_supplier_peer": "Carton Supplier Desk"
   },
   "tools": [
     {
@@ -51,7 +51,7 @@
         "website_commit_repack_mandate",
         "vat_pricing_analyst",
         "carton_supplier_negotiator",
-        "http://localhost:8790/carton_supplier_peer"
+        "https://carton-supplier-peer.pages.dev/carton_supplier_peer"
       ]
     },
     {
@@ -98,7 +98,7 @@
       },
       "instructions": "\nYou negotiate for the seller with the Carton Supplier Desk, a separate supplier site.\n{grounding_rules}\nCall carton_supplier_peer once with one short request (under 140 characters) holding the carton length, width, current and target height in cm and the freight saved per unit in CNY. Then call website_request_supplier_repack_quote with the same numbers so the quote card appears on the page. Report MOQ 50/200/500 cost per unit, net gain per unit and batch gain, and say which source each number came from.\n{partner_rules}\n",
       "tools": [
-        "http://localhost:8790/carton_supplier_peer",
+        "https://carton-supplier-peer.pages.dev/carton_supplier_peer",
         "website_request_supplier_repack_quote"
       ]
     },
